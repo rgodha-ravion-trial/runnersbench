@@ -32,13 +32,15 @@ concurrency:
 
 jobs:
   setup:
-    runs-on: ubuntu-24.04
+    runs-on: ravion/ee=github-actions/type=sandbox/cpu=auto/memory=auto/disk=auto/disk_cache=auto/interruptible=true/id=${{ github.run_id }}-${{ github.run_attempt }}-benchmark-setup
     outputs:
       github: ${{ steps.matrix.outputs.github }}
       buildkite: ${{ steps.matrix.outputs.buildkite }}
       any: ${{ steps.matrix.outputs.any }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          clean: false
       - id: matrix
         env:
           PROVIDERS: ${{ inputs.providers }}
@@ -82,7 +84,7 @@ jobs:
     if: ${{ fromJSON(needs.setup.outputs.github).include[0] }}
     # analyze.py matches this name against the GitHub API to get queue times.
     name: ${{ matrix.label }} (${{ matrix.rep }})
-    runs-on: ${{ matrix.label }}
+    runs-on: ${{ matrix.runs_on && format('{0}/id={1}-{2}-benchmark-bench-{3}', matrix.runs_on, github.run_id, github.run_attempt, strategy.job-index) || matrix.label }}
     timeout-minutes: 30
     permissions:
       contents: read
@@ -139,7 +141,7 @@ jobs:
     needs: setup
     if: ${{ fromJSON(needs.setup.outputs.buildkite).include[0] }}
     name: ${{ matrix.label }} (${{ matrix.rep }})
-    runs-on: ubuntu-24.04
+    runs-on: ravion/ee=github-actions/type=sandbox/cpu=2/memory=4/disk=auto/disk_cache=auto/interruptible=false/id=${{ github.run_id }}-${{ github.run_attempt }}-benchmark-bench-buildkite-${{ strategy.job-index }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -160,7 +162,7 @@ jobs:
   analyze:
     needs: [setup, bench, bench-buildkite]
     if: ${{ !cancelled() && needs.setup.outputs.any == 'true' }}
-    runs-on: ubuntu-24.04
+    runs-on: ravion/ee=github-actions/type=sandbox/cpu=auto/memory=auto/disk=auto/disk_cache=auto/interruptible=false/id=${{ github.run_id }}-${{ github.run_attempt }}-benchmark-analyze
     permissions:
       contents: write
       actions: read

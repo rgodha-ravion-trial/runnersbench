@@ -387,6 +387,19 @@
       "enabled": true,
       "notes": "M4. Smallest macOS size.",
       "pricing_source": "https://www.blacksmith.sh/pricing"
+    },
+    {
+      "provider": "ravion",
+      "name": "Ravion",
+      "label": "ravion-sandbox-4cpu",
+      "runs_on": "ravion/ee=github-actions/type=sandbox/cpu=4/memory=16/disk=auto/disk_cache=auto/interruptible=true",
+      "arch": "x64",
+      "price_per_minute": 0,
+      "billing": {"increment_seconds": 1},
+      "pricing_caveat": "Ravion's per-minute fee plus the EC2 cost in your own AWS account; not priced here.",
+      "enabled": true,
+      "notes": "Ravion sandbox in our AWS account (us-west-2), 4 vCPU / 16 GiB, Spot allowed, disk cache on.",
+      "pricing_source": "https://www.ravion.com/pricing"
     }
   ]
 }
